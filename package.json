@@ -1,0 +1,27 @@
+{
+  "name": "helptab-automation",
+  "version": "1.0.0",
+  "description": "HelpTab Unified Automation Framework (Admin Web, Customer Android, Technician Android, API & E2E)",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test:list": "playwright test --list",
+    "test:api": "playwright test --project=helptab-api",
+    "test:admin": "playwright test --project=helptab-admin-web",
+    "test:admin:smoke": "playwright test --project=helptab-admin-web --grep @smoke",
+    "test:customer": "playwright test --project=helptab-customer-android",
+    "test:technician": "playwright test --project=helptab-technician-android",
+    "test:e2e": "playwright test tests/e2e",
+    "report": "playwright show-report"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.50.0",
+    "dotenv": "^16.4.7",
+    "webdriverio": "^9.12.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.7.3"
+  }
+}
