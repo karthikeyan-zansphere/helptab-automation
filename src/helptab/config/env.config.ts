@@ -2,13 +2,20 @@ import dotenv from 'dotenv';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const envPath = resolve(process.cwd(), '.env');
-if (existsSync(envPath)) {
-  dotenv.config({ path: envPath });
+const envCandidates = [
+  resolve(process.cwd(), '.env'),
+  resolve(process.cwd(), '.env.test'),
+];
+for (const envPath of envCandidates) {
+  if (existsSync(envPath)) {
+    dotenv.config({ path: envPath });
+    break;
+  }
 }
 
 export interface HelpTabEnvironmentConfig {
   env: string;
+  useMock: boolean;
   adminUrl: string;
   apiUrl: string;
   adminUsername: string;
@@ -29,6 +36,7 @@ export interface HelpTabEnvironmentConfig {
 
 export const helptabEnv: HelpTabEnvironmentConfig = {
   env: process.env.HELPTAB_ENV ?? 'local',
+  useMock: process.env.HELPTAB_USE_MOCK === 'true',
   adminUrl: process.env.HELPTAB_ADMIN_URL ?? '',
   apiUrl: process.env.HELPTAB_API_URL ?? '',
   adminUsername: process.env.HELPTAB_ADMIN_USERNAME ?? '',

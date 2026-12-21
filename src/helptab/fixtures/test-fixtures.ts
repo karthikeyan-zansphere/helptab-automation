@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { AppiumDriver } from '../../shared/mobile/appium-driver.js';
 import { HelpTabApiClient } from '../api/clients/helptab-api.client.js';
 import { helptabEnv } from '../config/env.config.js';
+import { HelpTabNetworkMock } from '../mocks/network-mock.js';
 import {
   createPilotBookingInput,
   createTestCustomer,
@@ -14,6 +15,7 @@ import {
 
 export interface HelpTabFixtures {
   helptabAdminPage: Page;
+  helptabMock: HelpTabNetworkMock;
   helptabApi: HelpTabApiClient;
   helptabAdminApi: HelpTabApiClient;
   helptabCustomerApi: HelpTabApiClient;
@@ -26,8 +28,26 @@ export interface HelpTabFixtures {
 }
 
 export const test = base.extend<HelpTabFixtures>({
-  helptabAdminPage: async ({ page }, use) => {
-    await use(page);
+  helptabMock: async ({}, use) => {
+    const mock = new HelpTabNetworkMock('SUCCESSFUL_BOOKING');
+    try {
+      await use(mock);
+    } finally {
+      await mock.rollback();
+    }
+  },
+
+  helptabAdminPage: async ({ page, helptabMock }, use) => {
+    if (helptabEnv.useMock) {
+      await helptabMock.attach(page);
+    }
+    try {
+      await use(page);
+    } finally {
+      if (helptabEnv.useMock) {
+        await helptabMock.rollback();
+      }
+    }
   },
 
   helptabApi: async ({ request }, use) => {

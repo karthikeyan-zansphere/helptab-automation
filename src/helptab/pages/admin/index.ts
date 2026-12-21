@@ -8,3 +8,7 @@ export { TechnicianManagementPage } from './technician-management.page.js';
 export { BookingManagementPage } from './booking-management.page.js';
 export { AssignmentManagementPage } from './assignment-management.page.js';
 export { PaymentManagementPage } from './payment-management.page.js';
+export { CustomerManagementPage } from './customer-management.page.js';
+export { PricingManagementPage } from './pricing-management.page.js';
+export { CouponManagementPage } from './coupon-management.page.js';
+export { ReportsPage } from './reports.page.js';

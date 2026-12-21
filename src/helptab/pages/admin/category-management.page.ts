@@ -2,28 +2,41 @@ import type { Locator, Page } from '@playwright/test';
 import { BasePage } from '../../../shared/pages/base.page.js';
 
 export class CategoryManagementPage extends BasePage {
-  readonly addCategoryButton: Locator;
-  readonly categoryNameInput: Locator;
-  readonly saveButton: Locator;
+  readonly heading: Locator;
+  readonly newCategoryButton: Locator;
+  readonly nameInput: Locator;
+  readonly iconUrlInput: Locator;
+  readonly sortOrderInput: Locator;
+  readonly activeCheckbox: Locator;
+  readonly createCategoryButton: Locator;
+  readonly createAndAddSubcategoryButton: Locator;
+  readonly cancelButton: Locator;
 
   constructor(page: Page) {
     super(page, 'CategoryManagementPage');
-    this.addCategoryButton = page.getByRole('button', { name: /add category/i });
-    this.categoryNameInput = page.getByLabel(/category name/i);
-    this.saveButton = page.getByRole('button', { name: /save/i });
+    this.heading = page.getByRole('heading', { name: /categories/i });
+    this.newCategoryButton = page.getByRole('button', { name: /new category|add category/i });
+    this.nameInput = page.getByLabel(/^name$/i);
+    this.iconUrlInput = page.getByLabel(/icon url/i);
+    this.sortOrderInput = page.getByLabel(/sort order/i);
+    this.activeCheckbox = page.getByLabel(/^active$/i);
+    this.createCategoryButton = page.getByRole('button', { name: /^create category$/i });
+    this.createAndAddSubcategoryButton = page.getByRole('button', { name: /create & add subcategory/i });
+    this.cancelButton = page.getByRole('button', { name: /cancel/i });
   }
 
   async open(): Promise<void> {
     await this.goto('/categories');
+    await this.waitForVisible(this.heading);
   }
 
   async createCategory(name: string): Promise<void> {
-    await this.click(this.addCategoryButton);
-    await this.fill(this.categoryNameInput, name);
-    await this.click(this.saveButton);
+    await this.click(this.newCategoryButton);
+    await this.fill(this.nameInput, name);
+    await this.click(this.createCategoryButton);
   }
 
-  categoryRow(name: string): Locator {
-    return this.page.getByRole('row', { name: new RegExp(name, 'i') });
+  categoryCard(name: string): Locator {
+    return this.page.locator('div').filter({ hasText: new RegExp(name, 'i') }).first();
   }
 }

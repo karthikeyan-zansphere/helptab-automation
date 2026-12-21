@@ -40,6 +40,9 @@ export class BaseApiClient {
     }
     const normalizedBase = this.baseUrl.replace(/\/+$/, '');
     const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    if (normalizedBase.endsWith('/api/v1') && normalizedPath.startsWith('/api/v1/')) {
+      return `${normalizedBase}${normalizedPath.slice('/api/v1'.length)}`;
+    }
     return `${normalizedBase}${normalizedPath}`;
   }
 
