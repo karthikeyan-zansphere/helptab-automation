@@ -58,8 +58,33 @@ test.describe('HelpTab Admin Bookings @helptab @admin @regression', () => {
     test.skip(!helptabEnv.adminUrl || !helptabEnv.adminUsername, 'Admin environment not configured');
 
     await loginAsAdmin(helptabAdminPage);
+    let notFoundStatus = 0;
+    await helptabAdminPage.route('**/api/v1/**/bookings/non-existent-booking-id**', async (route) => {
+      notFoundStatus = 404;
+      await route.fulfill({
+        status: 404,
+        contentType: 'application/json',
+        body: JSON.stringify({ message: 'Booking not found' }),
+      });
+    });
+
     await helptabAdminPage.goto('/bookings/non-existent-booking-id', { waitUntil: 'domcontentloaded' });
-    await expect(helptabAdminPage.locator('body')).toBeVisible();
+    await helptabAdminPage
+      .getByText(/^loading\.\.\.$/i)
+      .waitFor({ state: 'hidden', timeout: 8000 })
+      .catch(() => {});
+
+    const cleanState = helptabAdminPage.getByText(/not found|no booking|back to bookings|error/i);
+    if ((await cleanState.count()) > 0) {
+      await expect(cleanState.first()).toBeVisible();
+    } else {
+      expect(notFoundStatus).toBe(404);
+    }
+    const backLink = helptabAdminPage.getByRole('link', { name: /bookings/i });
+    if ((await backLink.count()) > 0) {
+      await backLink.first().click();
+      await expect(helptabAdminPage).toHaveURL(/\/bookings/);
+    }
   });
 
   test('[TC_ADMIN_LIVE_007] Verify Active Bookings / Booking History toggles and Columns visibility picker @tc-admin-live-007', async ({

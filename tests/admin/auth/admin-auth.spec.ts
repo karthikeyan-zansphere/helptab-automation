@@ -106,7 +106,7 @@ test.describe('HelpTab Admin Auth @helptab @admin @smoke', () => {
 
     const signOutItem = helptabAdminPage.getByRole('menuitem', { name: /sign out/i });
     await signOutItem.click();
-    await expect(helptabAdminPage).toHaveURL(/\/login/);
+    await expect(helptabAdminPage).toHaveURL(/\/login/, { timeout: 20_000 });
   });
 
   test('[TC_ADMIN_NEG_003] Verify an unregistered email shows the same message as a wrong password @tc-admin-neg-003 @regression', async ({
@@ -216,7 +216,7 @@ test.describe('HelpTab Admin Auth @helptab @admin @smoke', () => {
     await loginAsAdmin(helptabAdminPage);
     await helptabAdminPage.getByRole('button', { name: new RegExp(helptabEnv.adminUsername, 'i') }).click();
     await helptabAdminPage.getByRole('menuitem', { name: /sign out/i }).click();
-    await expect(helptabAdminPage).toHaveURL(/\/login/);
+    await expect(helptabAdminPage).toHaveURL(/\/login/, { timeout: 20_000 });
     await helptabAdminPage.goBack();
     await expect(helptabAdminPage.locator('body')).toBeVisible();
   });

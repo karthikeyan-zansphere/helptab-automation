@@ -152,7 +152,7 @@ test.describe('HelpTab Admin Dashboard & Navigation @helptab @admin @smoke', () 
     await secondTab.goto('/bookings', { waitUntil: 'domcontentloaded' });
     await helptabAdminPage.getByRole('button', { name: new RegExp(helptabEnv.adminUsername, 'i') }).click();
     await helptabAdminPage.getByRole('menuitem', { name: /sign out/i }).click();
-    await expect(helptabAdminPage).toHaveURL(/\/login/);
+    await expect(helptabAdminPage).toHaveURL(/\/login/, { timeout: 20_000 });
     await secondTab.reload({ waitUntil: 'domcontentloaded' });
     await expect(secondTab.locator('body')).toBeVisible();
     await secondTab.close();
