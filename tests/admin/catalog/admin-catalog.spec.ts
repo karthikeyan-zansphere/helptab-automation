@@ -104,7 +104,12 @@ test.describe('HelpTab Admin Catalog & Service Areas @helptab @admin @regression
     await categories.open();
     await categories.click(categories.newCategoryButton);
     await categories.fill(categories.nameInput, 'Appliance Repair');
-    await categories.click(categories.createCategoryButton);
+    await Promise.all([
+      helptabAdminPage
+        .waitForResponse((res) => res.url().includes('/admin/categories') && res.request().method() === 'POST', { timeout: 10_000 })
+        .catch(() => null),
+      categories.click(categories.createCategoryButton),
+    ]);
     await expect(helptabAdminPage.locator('body')).toBeVisible();
   });
 
@@ -118,7 +123,12 @@ test.describe('HelpTab Admin Catalog & Service Areas @helptab @admin @regression
     await categories.open();
     await categories.click(categories.newCategoryButton);
     await categories.fill(categories.nameInput, 'Electrical');
-    await categories.click(categories.createCategoryButton);
+    await Promise.all([
+      helptabAdminPage
+        .waitForResponse((res) => res.url().includes('/admin/categories') && res.request().method() === 'POST', { timeout: 10_000 })
+        .catch(() => null),
+      categories.click(categories.createCategoryButton),
+    ]);
     await expect(helptabAdminPage.locator('body')).toBeVisible();
   });
 
@@ -167,7 +177,12 @@ test.describe('HelpTab Admin Catalog & Service Areas @helptab @admin @regression
     await services.fill(services.serviceNameInput, 'Ceiling Fan Install');
     await services.fill(services.basePriceInput, '399');
     await services.fill(services.durationInput, '45');
-    await services.click(services.createServiceButton);
+    await Promise.all([
+      helptabAdminPage
+        .waitForResponse((res) => res.url().includes('/admin/services') && res.request().method() === 'POST', { timeout: 10_000 })
+        .catch(() => null),
+      services.click(services.createServiceButton),
+    ]);
     await expect(helptabAdminPage.locator('body')).toBeVisible();
   });
 

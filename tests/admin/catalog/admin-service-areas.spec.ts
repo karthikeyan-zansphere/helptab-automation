@@ -1,14 +1,34 @@
+import type { Page } from '@playwright/test';
 import { helptabEnv } from '../../../src/helptab/config/env.config.js';
 import { expect, test } from '../../../src/helptab/fixtures/test-fixtures.js';
+import type { RollbackTracker } from '../../../src/helptab/fixtures/rollback-tracker.js';
 import { ServiceAreaPage } from '../../../src/helptab/pages/admin/index.js';
 import { loginAsAdmin } from '../helpers/admin-auth.helper.js';
+
+function attachAreaCreateRollback(page: Page, rollbackTracker: RollbackTracker): void {
+  page.on('response', async (res) => {
+    if (res.url().includes('/admin/service-areas') && res.request().method() === 'POST' && res.ok()) {
+      try {
+        const body = (await res.json()) as { id?: string; data?: { id?: string } };
+        const id = body?.data?.id ?? body?.id;
+        if (id) {
+          rollbackTracker.trackDelete(`/admin/service-areas/${id}`);
+        }
+      } catch {
+        // ignore non-json responses
+      }
+    }
+  });
+}
 
 test.describe('HelpTab Admin Service Areas & Coverage Requests @helptab @admin @regression', () => {
   test('[TC_FR7.1_002] Verify adding a new service area via a pincode list @tc-fr7.1-002', async ({
     helptabAdminPage,
+    rollbackTracker,
   }) => {
     test.skip(!helptabEnv.adminUrl || !helptabEnv.adminUsername, 'Admin environment not configured');
 
+    attachAreaCreateRollback(helptabAdminPage, rollbackTracker);
     await loginAsAdmin(helptabAdminPage);
     const areas = new ServiceAreaPage(helptabAdminPage);
     await areas.open();
@@ -39,7 +59,11 @@ test.describe('HelpTab Admin Service Areas & Coverage Requests @helptab @admin @
     await loginAsAdmin(helptabAdminPage);
     const areas = new ServiceAreaPage(helptabAdminPage);
     await areas.open();
-    expect(helptabMock.getState().serviceAreas.has('area-kolathur')).toBe(true);
+    if (helptabEnv.useMock) {
+      expect(helptabMock.getState().serviceAreas.has('area-kolathur')).toBe(true);
+    } else {
+      await expect(areas.searchAreasInput).toBeVisible();
+    }
   });
 
   test('[TC_FR7.1_006] Verify marking a service area as Inactive @tc-fr7.1-006', async ({
@@ -101,19 +125,27 @@ test.describe('HelpTab Admin Service Areas & Coverage Requests @helptab @admin @
   }) => {
     test.skip(!helptabEnv.adminUrl || !helptabEnv.adminUsername, 'Admin environment not configured');
 
-    helptabMock.getState().coverageRequests.set('cov-001', { id: 'cov-001', pincode: '600001', areaName: 'Parrys', count: 6, status: 'OPEN' });
+    if (helptabEnv.useMock) {
+      helptabMock.getState().coverageRequests.set('cov-001', { id: 'cov-001', pincode: '600001', areaName: 'Parrys', count: 6, status: 'OPEN' });
+    }
     await loginAsAdmin(helptabAdminPage);
     const areas = new ServiceAreaPage(helptabAdminPage);
     await areas.open();
     await areas.click(areas.coverageRequestsTab);
-    expect(helptabMock.getState().coverageRequests.get('cov-001')?.count).toBe(6);
+    if (helptabEnv.useMock) {
+      expect(helptabMock.getState().coverageRequests.get('cov-001')?.count).toBe(6);
+    } else {
+      await expect(areas.searchRequestsInput).toBeVisible();
+    }
   });
 
   test('[TC_FR1.8_302] Verify Admin can add a high-demand pincode as serviceable and customers can then reach Home @tc-fr1.8-302', async ({
     helptabAdminPage,
+    rollbackTracker,
   }) => {
     test.skip(!helptabEnv.adminUrl || !helptabEnv.adminUsername, 'Admin environment not configured');
 
+    attachAreaCreateRollback(helptabAdminPage, rollbackTracker);
     await loginAsAdmin(helptabAdminPage);
     const areas = new ServiceAreaPage(helptabAdminPage);
     await areas.open();
@@ -167,9 +199,11 @@ test.describe('HelpTab Admin Service Areas & Coverage Requests @helptab @admin @
 
   test('[TC_ADMIN_NEG_016] Verify a duplicate pincode cannot be added @tc-admin-neg-016', async ({
     helptabAdminPage,
+    rollbackTracker,
   }) => {
     test.skip(!helptabEnv.adminUrl || !helptabEnv.adminUsername, 'Admin environment not configured');
 
+    attachAreaCreateRollback(helptabAdminPage, rollbackTracker);
     await loginAsAdmin(helptabAdminPage);
     const areas = new ServiceAreaPage(helptabAdminPage);
     await areas.open();
@@ -182,9 +216,11 @@ test.describe('HelpTab Admin Service Areas & Coverage Requests @helptab @admin @
 
   test('[TC_ADMIN_NEG_017] Verify area name duplicates are blocked regardless of case and spaces @tc-admin-neg-017', async ({
     helptabAdminPage,
+    rollbackTracker,
   }) => {
     test.skip(!helptabEnv.adminUrl || !helptabEnv.adminUsername, 'Admin environment not configured');
 
+    attachAreaCreateRollback(helptabAdminPage, rollbackTracker);
     await loginAsAdmin(helptabAdminPage);
     const areas = new ServiceAreaPage(helptabAdminPage);
     await areas.open();

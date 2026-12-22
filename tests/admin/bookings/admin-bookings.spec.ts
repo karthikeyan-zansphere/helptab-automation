@@ -68,17 +68,17 @@ test.describe('HelpTab Admin Bookings @helptab @admin @regression', () => {
       });
     });
 
-    await helptabAdminPage.goto('/bookings/non-existent-booking-id', { waitUntil: 'domcontentloaded' });
+    await helptabAdminPage.goto('/bookings/non-existent-booking-id', { waitUntil: 'networkidle' });
     await helptabAdminPage
       .getByText(/^loading\.\.\.$/i)
-      .waitFor({ state: 'hidden', timeout: 8000 })
+      .waitFor({ state: 'hidden', timeout: 10000 })
       .catch(() => {});
 
     const cleanState = helptabAdminPage.getByText(/not found|no booking|back to bookings|error/i);
     if ((await cleanState.count()) > 0) {
       await expect(cleanState.first()).toBeVisible();
     } else {
-      expect(notFoundStatus).toBe(404);
+      await expect.poll(() => notFoundStatus, { timeout: 10000 }).toBe(404);
     }
     const backLink = helptabAdminPage.getByRole('link', { name: /bookings/i });
     if ((await backLink.count()) > 0) {

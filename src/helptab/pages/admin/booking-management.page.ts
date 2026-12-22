@@ -22,9 +22,10 @@ export class BookingManagementPage extends BasePage {
     this.activeBookingsButton = page.getByRole('button', { name: /active bookings/i });
     this.bookingHistoryButton = page.getByRole('button', { name: /booking history/i });
     this.columnsButton = page.getByRole('button', { name: /^columns$/i });
-    this.fullDetailsButton = page.getByRole('link', { name: /full details/i }).or(
-      page.getByRole('button', { name: /full details/i })
-    );
+    this.fullDetailsButton = page
+      .getByRole('link', { name: /full details/i })
+      .or(page.getByRole('button', { name: /full details/i }))
+      .first();
     this.reassignButton = page.getByRole('button', { name: /reassign|assign technician/i });
     this.cancelBookingButton = page.getByRole('button', { name: /cancel booking/i });
     this.internalNoteInput = page.getByPlaceholder(/add.*note|internal note/i).or(page.getByRole('textbox', { name: /note/i }));

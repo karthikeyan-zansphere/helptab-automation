@@ -134,9 +134,14 @@ test.describe('HelpTab Admin Technicians & Customers @helptab @admin @regression
     await techs.open();
     await techs.click(techs.newTechnicianButton);
     await techs.fill(techs.fullNameInput, 'Test Tech');
+    await techs.fill(techs.emailInput, 'test.invalid.phone@example.com');
     await techs.fill(techs.phoneInput, '123');
-    await techs.click(techs.createTechnicianButton);
-    await expect(techs.fullNameInput).toBeVisible();
+    if (await techs.createTechnicianButton.isEnabled()) {
+      await techs.click(techs.createTechnicianButton);
+      await expect(techs.fullNameInput).toBeVisible();
+    } else {
+      await expect(techs.createTechnicianButton).toBeDisabled();
+    }
     if (await techs.cancelButton.isVisible()) {
       await techs.click(techs.cancelButton);
     }

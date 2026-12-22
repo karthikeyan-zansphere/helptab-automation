@@ -20,6 +20,9 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
+    launchOptions: {
+      slowMo: Number(process.env.PW_SLOW_MO || 0),
+    },
   },
   projects: [
     {
